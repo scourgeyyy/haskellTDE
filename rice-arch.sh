@@ -1,14 +1,21 @@
 #!/usr/bin/env bash
-# Rice "clean/claro" para Arch Linux + Sway (instalado pelo archinstall)
+# Rice "clean/claro" para Arch Linux + Sway (perfil Sway do archinstall, Ly como login)
 # Waybar + Alacritty + Rofi + Fastfetch, Alt como tecla principal, teclado US
 # Uso: bash rice-arch.sh   (NÃO rode como root; o script usa sudo quando precisa)
 set -euo pipefail
 
+if [ "$(id -u)" -eq 0 ]; then
+  echo "!! Rode como seu usuário normal (sem sudo): bash rice-arch.sh"
+  exit 1
+fi
+
 echo ">> Instalando pacotes..."
+# --needed: o que o archinstall já instalou (sway, waybar, pipewire...) é pulado
 sudo pacman -Syu --needed --noconfirm \
   sway swaybg swayidle swaylock waybar alacritty rofi fastfetch \
   grim slurp wl-clipboard xorg-xwayland pavucontrol \
-  xdg-desktop-portal-wlr ttf-font-awesome unzip curl git
+  pipewire pipewire-pulse wireplumber \
+  xdg-desktop-portal-wlr ttf-font-awesome noto-fonts fontconfig unzip curl git
 
 echo ">> Instalando fonte Victor Mono (itálico cursivo do print)..."
 if ! fc-list | grep -qi "Victor Mono"; then
@@ -65,6 +72,8 @@ client.unfocused        #d0d0d0  #ffffff  #888888  #d0d0d0   #d0d0d0
 for_window [app_id="Alacritty"] floating enable, resize set 920 640, move position center
 
 # Jogos: menos input lag em tela cheia
+# (o tearing precisa estar liberado na saída E na janela; só vale em tela cheia)
+output * allow_tearing yes
 for_window [class="steam_app_.*"] allow_tearing yes
 for_window [app_id="gamescope"] allow_tearing yes
 
@@ -290,6 +299,7 @@ cat > ~/.config/fastfetch/config.jsonc <<'EOF'
 EOF
 
 # ---------------- BASH: prompt minimalista + fastfetch ----------------
+touch ~/.bashrc
 if ! grep -q '# rice-prompt' ~/.bashrc; then
 cat >> ~/.bashrc <<'EOF'
 
@@ -302,6 +312,7 @@ fi
 echo
 echo ">> Pronto!"
 echo "   1) Copie seu wallpaper para ~/.config/sway/wallpaper.jpg"
-echo "   2) Saia e entre de novo no Sway (ou Alt+Shift+R para recarregar)"
+echo "   2) Aplique agora com: swaymsg reload"
+echo "      (ou saia com Super+Shift+E, ainda na config padrão, e entre de novo pelo Ly)"
 echo "   3) Alt+Enter abre o terminal, Alt+D abre o menu"
 echo "   4) Para 144 Hz: rode 'swaymsg -t get_outputs' e ajuste a linha 'output' em ~/.config/sway/config"
